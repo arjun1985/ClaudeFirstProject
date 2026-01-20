@@ -1,0 +1,27 @@
+{% extends "base/base.html" %}
+
+{% block title %}Select Child - Counting Game{% endblock %}
+
+{% block content %}
+<div class="game-select-container">
+    <h1 class="game-title">Who wants to play?</h1>
+
+    <div class="child-selection-grid">
+        {% for child in children %}
+            <a href="{{ url_for('game.start_game', child_id=child.id) }}" class="child-select-card">
+                <div class="child-select-avatar">
+                    <img src="{{ url_for('static', filename='images/avatars/' + child.avatar_choice + '.png') }}"
+                         alt="{{ child.name }}"
+                         onerror="this.src='{{ url_for('static', filename='images/avatars/default.png') }}'">
+                </div>
+                <h2 class="child-select-name">{{ child.name }}</h2>
+                <p class="child-select-level">Level {{ child.current_level }}</p>
+            </a>
+        {% endfor %}
+    </div>
+
+    <div class="back-section">
+        <a href="{{ url_for('parent.dashboard') }}" class="btn btn-large btn-outline">← Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

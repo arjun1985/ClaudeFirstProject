@@ -1,0 +1,47 @@
+{% extends "base/base.html" %}
+
+{% block title %}My Profile - Counting Game{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-box">
+        <h1>Parent Profile</h1>
+
+        <div class="profile-info">
+            {% if current_user.profile_picture %}
+                <img src="{{ current_user.profile_picture }}" alt="{{ current_user.name }}" class="profile-picture">
+            {% endif %}
+
+            <div class="info-group">
+                <label>Name:</label>
+                <p>{{ current_user.name }}</p>
+            </div>
+
+            <div class="info-group">
+                <label>Email:</label>
+                <p>{{ current_user.email }}</p>
+            </div>
+
+            <div class="info-group">
+                <label>Login Method:</label>
+                <p>{{ current_user.oauth_provider.title() if current_user.oauth_provider else 'Email' }}</p>
+            </div>
+
+            <div class="info-group">
+                <label>Children:</label>
+                <p>{{ children_count }}</p>
+            </div>
+
+            <div class="info-group">
+                <label>Member Since:</label>
+                <p>{{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a href="{{ url_for('parent.dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">Logout</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

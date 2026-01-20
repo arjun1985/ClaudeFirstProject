@@ -1,0 +1,55 @@
+{% extends "base/base.html" %}
+
+{% block title %}Add Child - Counting Game{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-box">
+        <h1>Add a Child Profile</h1>
+        <p>Create a profile to track your child's progress</p>
+
+        <form method="POST" action="{{ url_for('parent.add_child') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.name.label }}
+                {{ form.name(class="form-control", placeholder="Child's name") }}
+                {% if form.name.errors %}
+                    <div class="error">{{ form.name.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.age.label }}
+                {{ form.age(class="form-control", placeholder="Age (3-12)") }}
+                {% if form.age.errors %}
+                    <div class="error">{{ form.age.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.avatar_choice.label }}
+                <div class="avatar-choices">
+                    {% for value, label in form.avatar_choice.choices %}
+                        <label class="avatar-option">
+                            <input type="radio" name="avatar_choice" value="{{ value }}" {% if loop.first %}checked{% endif %}>
+                            <img src="{{ url_for('static', filename='images/avatars/' + value + '.png') }}"
+                                 alt="{{ label }}"
+                                 onerror="this.src='{{ url_for('static', filename='images/avatars/default.png') }}'">
+                            <span>{{ label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% if form.avatar_choice.errors %}
+                    <div class="error">{{ form.avatar_choice.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                {{ form.submit(class="btn btn-primary btn-large") }}
+                <a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline btn-large">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

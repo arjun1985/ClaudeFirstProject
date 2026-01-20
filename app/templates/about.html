@@ -1,0 +1,38 @@
+{% extends "base/base.html" %}
+
+{% block title %}About - Counting Game{% endblock %}
+
+{% block content %}
+<div class="about-container">
+    <h1>About Counting Game</h1>
+
+    <div class="about-content">
+        <section>
+            <h2>Our Mission</h2>
+            <p>We help children ages 3 and up learn to count from 1 to 100 through fun, interactive games
+               with beautiful visuals and soothing voice guidance.</p>
+        </section>
+
+        <section>
+            <h2>Features</h2>
+            <ul>
+                <li>🔢 Learn numbers 1-100 step by step</li>
+                <li>🎮 Multiple interactive game activities</li>
+                <li>🎤 Soothing female voice narration</li>
+                <li>⭐ Star-based reward system</li>
+                <li>📊 Progress tracking for parents</li>
+                <li>👨‍👩‍👧‍👦 Support for multiple children per account</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Contact</h2>
+            <p>For questions or support, please contact us.</p>
+        </section>
+    </div>
+
+    <div class="about-actions">
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">Get Started</a>
+    </div>
+</div>
+{% endblock %}

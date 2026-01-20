@@ -1,0 +1,147 @@
+{% extends "base/base.html" %}
+
+{% block title %}Play - Counting Game{% endblock %}
+
+{% block content %}
+<div class="game-play-container" id="gameContainer">
+    <div class="game-top-bar">
+        <div class="child-info-bar">
+            <span>{{ child.name }}</span>
+            <span class="level-badge">Level {{ number }}</span>
+        </div>
+        <button onclick="confirmExit()" class="btn-exit">✖</button>
+    </div>
+
+    <div class="game-activity" id="activityArea">
+        <div class="activity-instruction">
+            <h2 id="instructionText">{{ activity.instruction }}</h2>
+        </div>
+
+        <div class="activity-content" id="activityContent">
+            <!-- Content loaded dynamically based on activity type -->
+            {% if activity.activity_type == 'number_recognition' %}
+                <div class="number-display">
+                    <div class="big-number">{{ activity.number }}</div>
+                </div>
+                <button onclick="continueToNext()" class="btn btn-huge btn-primary">Continue →</button>
+
+            {% elif activity.activity_type == 'count_objects' %}
+                <div class="objects-grid" id="objectsGrid">
+                    <!-- Objects will be rendered here -->
+                    {% for i in range(activity.object_count) %}
+                        <div class="object-item">🍎</div>
+                    {% endfor %}
+                </div>
+                <div class="choices-grid" id="choicesGrid">
+                    {% for choice in activity.choices %}
+                        <button onclick="checkAnswer({{ choice }})" class="choice-btn">{{ choice }}</button>
+                    {% endfor %}
+                </div>
+
+            {% elif activity.activity_type == 'number_sequence' %}
+                <div class="sequence-display">
+                    {% for item in activity.sequence %}
+                        <div class="sequence-item">{{ item }}</div>
+                    {% endfor %}
+                </div>
+                <div class="choices-grid" id="choicesGrid">
+                    {% for choice in activity.choices %}
+                        <button onclick="checkAnswer({{ choice }})" class="choice-btn">{{ choice }}</button>
+                    {% endfor %}
+                </div>
+
+            {% elif activity.activity_type == 'counting_practice' %}
+                <div class="counting-display">
+                    <div class="count-number" id="countNumber">1</div>
+                    <button onclick="nextCount()" class="btn btn-huge btn-primary" id="countBtn">Count!</button>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="feedback-area" id="feedbackArea" style="display: none;">
+            <div class="feedback-message" id="feedbackMessage"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const childId = {{ child.id }};
+    const currentNumber = {{ number }};
+    const activityType = "{{ activity.activity_type }}";
+    const correctAnswer = {{ activity.correct_answer if activity.correct_answer else 'null' }};
+    let currentCount = 1;
+    const maxCount = {{ activity.count_to if activity.count_to else 1 }};
+
+    function checkAnswer(answer) {
+        fetch('/game/check-answer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                answer: answer,
+                activity_type: activityType
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            showFeedback(data.correct, data.feedback);
+            if (data.correct) {
+                setTimeout(() => continueToNext(), 2000);
+            }
+        });
+    }
+
+    function continueToNext() {
+        fetch('/game/next-activity', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.completed) {
+                window.location.href = data.redirect;
+            } else {
+                location.reload();
+            }
+        });
+    }
+
+    function showFeedback(correct, message) {
+        const feedbackArea = document.getElementById('feedbackArea');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        feedbackMessage.textContent = message;
+        feedbackMessage.className = correct ? 'feedback-message success' : 'feedback-message error';
+        feedbackArea.style.display = 'block';
+        setTimeout(() => {
+            feedbackArea.style.display = 'none';
+        }, 3000);
+    }
+
+    function nextCount() {
+        currentCount++;
+        document.getElementById('countNumber').textContent = currentCount;
+        if (currentCount >= maxCount) {
+            document.getElementById('countBtn').textContent = 'Done!';
+            document.getElementById('countBtn').onclick = continueToNext;
+        }
+    }
+
+    function confirmExit() {
+        if (confirm('Are you sure you want to exit?')) {
+            window.location.href = '/game/end-session';
+        }
+    }
+
+    // Play audio on load
+    window.onload = function() {
+        const audioFile = "{{ activity.audio_file }}";
+        if (audioFile) {
+            const audio = new Audio(audioFile);
+            audio.play().catch(e => console.log('Audio play failed:', e));
+        }
+    };
+</script>
+{% endblock %}

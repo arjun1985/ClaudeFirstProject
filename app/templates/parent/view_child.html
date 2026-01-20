@@ -1,0 +1,59 @@
+{% extends "base/base.html" %}
+
+{% block title %}{{ child.name }}'s Progress - Counting Game{% endblock %}
+
+{% block content %}
+<div class="progress-container">
+    <header class="progress-header">
+        <div class="child-header-info">
+            <img src="{{ url_for('static', filename='images/avatars/' + child.avatar_choice + '.png') }}"
+                 alt="{{ child.name }}"
+                 class="child-avatar-large"
+                 onerror="this.src='{{ url_for('static', filename='images/avatars/default.png') }}'">
+            <div>
+                <h1>{{ child.name }}'s Progress</h1>
+                <p>Age: {{ child.age }} | Current Level: {{ child.current_level }}</p>
+            </div>
+        </div>
+        <a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline">← Back</a>
+    </header>
+
+    <div class="stats-overview">
+        <div class="stat-card">
+            <h3>Completion</h3>
+            <div class="stat-number">{{ completion_percentage }}%</div>
+            <p>{{ total_mastered }}/100 numbers mastered</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Stars</h3>
+            <div class="stat-number">⭐ {{ total_stars }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Current Level</h3>
+            <div class="stat-number">{{ child.current_level }}</div>
+        </div>
+    </div>
+
+    <div class="progress-grid-section">
+        <h2>Number Mastery (1-100)</h2>
+        <div class="progress-grid">
+            {% for item in progress_grid %}
+                <div class="progress-item {% if item.mastered %}mastered{% elif item.attempted %}attempted{% else %}not-started{% endif %}">
+                    <span class="number">{{ item.number }}</span>
+                    {% if item.mastered %}
+                        <span class="stars">
+                            {% for i in range(item.stars) %}⭐{% endfor %}
+                        </span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="action-section">
+        <a href="{{ url_for('game.start_game', child_id=child.id) }}" class="btn btn-primary btn-large">
+            Play Game
+        </a>
+    </div>
+</div>
+{% endblock %}
