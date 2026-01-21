@@ -1,0 +1,30 @@
+{% extends "base/base.html" %}
+
+{% block title %}Game Menu - Counting Game{% endblock %}
+
+{% block content %}
+<div class="game-menu-container">
+    <div class="game-header">
+        <h1>Hi {{ child.name }}! 👋</h1>
+        <p class="game-subtitle">What would you like to do today?</p>
+    </div>
+
+    <div class="menu-options">
+        <a href="{{ url_for('game.play') }}" class="menu-card menu-card-primary">
+            <div class="menu-icon">🎮</div>
+            <h2>Continue Learning</h2>
+            <p>Learn number {{ child.current_level }}</p>
+        </a>
+
+        <a href="{{ url_for('parent.view_child', child_id=child.id) }}" class="menu-card">
+            <div class="menu-icon">⭐</div>
+            <h2>My Progress</h2>
+            <p>See your stars and achievements</p>
+        </a>
+    </div>
+
+    <div class="game-footer">
+        <a href="{{ url_for('game.end_session') }}" class="btn btn-large btn-outline">← Exit Game</a>
+    </div>
+</div>
+{% endblock %}

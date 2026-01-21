@@ -1,0 +1,46 @@
+{% extends "base/base.html" %}
+
+{% block title %}Great Job! - Counting Game{% endblock %}
+
+{% block content %}
+<div class="celebration-container">
+    <div class="celebration-content">
+        <h1 class="celebration-title">🎉 Amazing Work, {{ child.name }}! 🎉</h1>
+
+        <div class="number-completed">
+            <p>You mastered number</p>
+            <div class="completed-number">{{ number }}</div>
+        </div>
+
+        <div class="stars-earned">
+            <div class="stars-display">
+                {% for i in range(stars) %}
+                    <span class="star filled">⭐</span>
+                {% endfor %}
+                {% for i in range(3 - stars) %}
+                    <span class="star empty">☆</span>
+                {% endfor %}
+            </div>
+            <p>You earned {{ stars }} star{% if stars != 1 %}s{% endif %}!</p>
+        </div>
+
+        {% if show_celebration %}
+            <div class="milestone-badge">
+                <h2>🏆 Milestone Achieved! 🏆</h2>
+                <p>You reached number {{ number }}!</p>
+            </div>
+        {% endif %}
+
+        <div class="celebration-actions">
+            <a href="{{ url_for('game.play') }}" class="btn btn-huge btn-primary">Continue Learning</a>
+            <a href="{{ url_for('game.menu') }}" class="btn btn-large btn-outline">Back to Menu</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Play celebration sound
+    const celebrationAudio = new Audio('/static/audio/effects/celebration.mp3');
+    celebrationAudio.play().catch(e => console.log('Audio play failed:', e));
+</script>
+{% endblock %}

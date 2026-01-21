@@ -1,0 +1,67 @@
+{% extends "base/base.html" %}
+
+{% block title %}Dashboard - Counting Game{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <h1>Welcome, {{ current_user.name }}!</h1>
+        <div class="header-actions">
+            <a href="{{ url_for('parent.profile') }}" class="btn btn-secondary">My Profile</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">Logout</a>
+        </div>
+    </header>
+
+    <div class="dashboard-content">
+        <div class="section-header">
+            <h2>Your Children</h2>
+            <a href="{{ url_for('parent.add_child') }}" class="btn btn-primary">+ Add Child</a>
+        </div>
+
+        {% if children %}
+            <div class="children-grid">
+                {% for child in children %}
+                    <div class="child-card">
+                        <div class="child-avatar">
+                            <img src="{{ url_for('static', filename='images/avatars/' + child.avatar_choice + '.png') }}"
+                                 alt="{{ child.name }}"
+                                 onerror="this.src='{{ url_for('static', filename='images/avatars/default.png') }}'">
+                        </div>
+                        <div class="child-info">
+                            <h3>{{ child.name }}</h3>
+                            <p class="child-age">Age: {{ child.age }}</p>
+                            <div class="child-stats">
+                                <div class="stat">
+                                    <span class="stat-label">Level:</span>
+                                    <span class="stat-value">{{ child.current_level }}</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Stars:</span>
+                                    <span class="stat-value">⭐ {{ child.total_stars }}</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Progress:</span>
+                                    <span class="stat-value">{{ child.get_completion_percentage() }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="child-actions">
+                            <a href="{{ url_for('game.start_game', child_id=child.id) }}"
+                               class="btn btn-success btn-block">Play Game</a>
+                            <a href="{{ url_for('parent.view_child', child_id=child.id) }}"
+                               class="btn btn-outline btn-block">View Progress</a>
+                            <a href="{{ url_for('parent.edit_child', child_id=child.id) }}"
+                               class="btn btn-outline btn-block">Edit Profile</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>You haven't added any children yet.</p>
+                <a href="{{ url_for('parent.add_child') }}" class="btn btn-primary btn-large">Add Your First Child</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
